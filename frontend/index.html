@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OZON 跨境电商自动化平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:20px;color:#2d3748}
+.container{max-width:1300px;margin:0 auto}
+header{background:white;border-radius:16px;padding:30px;margin-bottom:24px;box-shadow:0 10px 40px rgba(0,0,0,.1)}
+h1{font-size:28px;margin-bottom:8px}
+.subtitle{color:#718096;font-size:14px}
+.status-bar{display:flex;gap:24px;margin-top:16px;padding-top:16px;border-top:1px solid #e2e8f0}
+.status-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#48bb78}
+.status-dot.error{background:#f56565}
+.status-dot.warning{background:#ecc94b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:24px}
+.card{background:white;border-radius:16px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.1);transition:transform .2s}
+.card:hover{transform:translateY(-2px)}
+.card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{color:#718096;font-size:14px;line-height:1.6}
+.form-card{background:white;border-radius:16px;padding:30px;box-shadow:0 10px 40px rgba(0,0,0,.1);margin-bottom:24px}
+.form-card h2{font-size:20px;margin-bottom:24px;padding-bottom:16px;border-bottom:2px solid #667eea}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;color:#4a5568;font-size:14px;font-weight:500;margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#667eea}
+textarea{resize:vertical;min-height:80px}
+.btn{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(102,126,234,.4)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-secondary{background:#e2e8f0;color:#4a5568}
+.btn-secondary:hover{background:#cbd5e0;box-shadow:none}
+.btn-success{background:#48bb78}
+.btn-danger{background:#f56565}
+.btn-group{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.message{padding:14px;border-radius:8px;margin-top:14px;display:none}
+.message.success{background:#c6f6d5;color:#22543d;display:block}
+.message.error{background:#fed7d7;color:#742a2a;display:block}
+.message.info{background:#bee3f8;color:#2a4365;display:block}
+.hidden{display:none !important}
+.table-wrap{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#f7fafc;font-weight:600;color:#4a5568;white-space:nowrap}
+tr:hover{background:#f7fafc}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-active{background:#c6f6d5;color:#22543d}
+.badge-pending{background:#fef3c7;color:#92400e}
+.badge-sold{background:#e0e7ff;color:#3730a3}
+.badge-cancelled{background:#fed7d7;color:#742a2a}
+.nav-tabs{display:flex;gap:4px;border-bottom:2px solid #e2e8f0;margin-bottom:20px}
+.nav-tab{padding:10px 20px;cursor:pointer;font-size:14px;font-weight:500;color:#718096;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.nav-tab:hover{color:#667eea}
+.nav-tab.active{color:#667eea;border-bottom-color:#667eea}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0}
+.stat-card{background:#f7fafc;padding:20px;border-radius:12px;text-align:center}
+.stat-card .num{font-size:28px;font-weight:700;color:#667eea}
+.stat-card .label{font-size:12px;color:#718096;margin-top:4px}
+.stat-card .num.green{color:#48bb78}
+.stat-card .num.red{color:#f56565}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e2e8f0}
+.stat-row:last-child{border-bottom:none}
+.search-bar{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:200px}
+.tab-content{margin-top:20px}
+.section-title{font-size:16px;font-weight:600;margin-bottom:12px;color:#2d3748}
+.flex{display:flex;gap:8px;align-items:center}
+.flex-between{justify-content:space-between;align-items:center}
+.mb{margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>🛒 OZON 跨境电商自动化平台</h1>
+<p class="subtitle">俄罗斯最大电商平台 - 店铺・商品・订单・利润・客服・物流</p>
+<div class="status-bar">
+<div class="status-item"><div class="status-dot" id="dotBackend"></div><span id="txtBackend">后端服务检测中...</span></div>
+<div class="status-item"><div class="status-dot" id="dotDB"></div><span id="txtDB">数据库连接中...</span></div>
+</div>
+</header>
+
+<!-- 首页卡片 -->
+<div class="grid" id="homeGrid">
+<div class="card"><div class="card-icon" style="background:#fef3c7">🏪</div><h3>店铺管理</h3><p>管理 OZON 店铺、API 密钥配置、连接测试</p><div class="btn-group" style="margin-top:16px"><button class="btn btn-sm" onclick="showSection('shops')">管理店铺</button><button class="btn btn-sm btn-secondary" onclick="showSection('shop-add')">添加店铺</button></div></div>
+<div class="card"><div class="card-icon" style="background:#d1fae5">📦</div><h3>商品管理</h3><p>商品列表、同步 OZON 商品、批量上下架</p><div class="btn-group" style="margin-top:16px"><button class="btn btn-sm" onclick="showSection('products')">商品列表</button><button class="btn btn-sm btn-secondary" onclick="showSection('product-add')">添加商品</button></div></div>
+<div class="card"><div class="card-icon" style="background:#e0e7ff">📋</div><h3>订单管理</h3><p>同步订单、订单状态、利润计算</p><div class="btn-group" style="margin-top:16px"><button class="btn btn-sm" onclick="showSection('orders')">订单列表</button><button class="btn btn-sm btn-secondary" onclick="showSection('order-add')">手动录入</button></div></div>
+<div class="card"><div class="card-icon" style="background:#fce7f3">💰</div><h3>利润分析</h3><p>成本录入、利润报表、汇总统计</p><div class="btn-group" style="margin-top:16px"><button class="btn btn-sm" onclick="showSection('profits')">利润报表</button><button class="btn btn-sm btn-secondary" onclick="showSection('profit-summary')">汇总统计</button></div></div>
+<div class="card"><div class="card-icon" style="background:#ccfbf1">💬</div><h3>客服中心</h3><p>客户消息、待回复提醒、消息回复</p><div class="btn-group" style="margin-top:16px"><button class="btn btn-sm" onclick="showSection('messages')">消息列表</button><button class="btn btn-sm btn-secondary" onclick="showSection('message-add')">发送消息</button></div></div>
+<div class="card"><div class="card-icon" style="background:#fee2e2">🚚</div><h3>物流管理</h3><p>物流列表、运单录入、物流跟踪</p><div class="btn-group" style="margin-top:16px"><button class="btn btn-sm" onclick="showSection('shipments')">物流列表</button><button class="btn btn-sm btn-secondary" onclick="showSection('shipment-add')">添加运单</button></div></div>
+</div>
+
+<!-- 店铺管理 -->
+<div class="form-card hidden" id="section-shops">
+<h2>🏪 店铺管理</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('home')" style="margin-bottom:16px">← 返回首页</button>
+<div class="table-wrap">
+<table id="shopsTable"><thead><tr><th>ID</th><th>店铺名称</th><th>Client ID</th><th>状态</th><th>添加时间</th><th>操作</th></tr></thead><tbody id="shopsBody"><tr><td colspan="6">加载中...</td></tr></tbody></table>
+</div>
+</div>
+
+<!-- 添加店铺 -->
+<div class="form-card hidden" id="section-shop-add">
+<h2>➕ 添加店铺</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('shops')" style="margin-bottom:16px">← 返回列表</button>
+<form id="shopForm">
+<div class="form-group"><label>店铺名称</label><input type="text" id="shopName" placeholder="例如：OZON 旗舰店" required></div>
+<div class="form-group"><label>OZON Client ID</label><input type="text" id="shopClientId" placeholder="在 OZON 后台获取" required></div>
+<div class="form-group"><label>OZON API Key</label><input type="password" id="shopApiKey" placeholder="在 OZON 后台获取" required></div>
+<div class="btn-group">
+<button type="submit" class="btn">💾 保存店铺</button>
+<button type="button" class="btn btn-success" onclick="testShopConnection()">🔗 测试连接</button>
+</div>
+<div id="shopMsg" class="message"></div>
+</form>
+</div>
+
+<!-- 商品列表 -->
+<div class="form-card hidden" id="section-products">
+<h2>📦 商品管理</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('home')" style="margin-bottom:16px">← 返回首页</button>
+<div class="search-bar">
+<select id="prodShopFilter" onchange="loadProducts()"><option value="">全部门店</option></select>
+<select id="prodStatusFilter" onchange="loadProducts()"><option value="">全部状态</option><option value="active">上架</option><option value="inactive">下架</option></select>
+<input type="text" id="prodSearch" placeholder="搜索商品名称/SKU..." oninput="loadProducts()">
+<button class="btn btn-sm" onclick="syncProducts()">🔄 从 OZON 同步</button>
+<button class="btn btn-sm btn-secondary" onclick="showSection('product-add')">➕ 添加商品</button>
+</div>
+<div id="prodStats" class="stats-grid"></div>
+<div class="table-wrap">
+<table><thead><tr><th>ID</th><th>商品名称</th><th>SKU</th><th>分类</th><th>价格</th><th>成本</th><th>库存</th><th>状态</th><th>操作</th></tr></thead><tbody id="productsBody"><tr><td colspan="9">加载中...</td></tr></tbody></table>
+</div>
+</div>
+
+<!-- 添加商品 -->
+<div class="form-card hidden" id="section-product-add">
+<h2>➕ 添加商品</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('products')" style="margin-bottom:16px">← 返回列表</button>
+<form id="productForm">
+<div class="form-group"><label>所属店铺</label><select id="pShopId" required></select></div>
+<div class="form-group"><label>OZON 商品ID</label><input type="text" id="pOzonId" placeholder="OZON 平台商品ID"></div>
+<div class="form-group"><label>商品名称 *</label><input type="text" id="pName" required></div>
+<div class="form-group"><label>SKU</label><input type="text" id="pSku" placeholder="商品SKU编码"></div>
+<div class="form-group"><label>分类</label><input type="text" id="pCategory" placeholder="商品分类"></div>
+<div class="flex" style="gap:16px">
+<div class="form-group" style="flex:1"><label>售价</label><input type="number" step="0.01" id="pPrice"></div>
+<div class="form-group" style="flex:1"><label>成本</label><input type="number" step="0.01" id="pCost"></div>
+<div class="form-group" style="flex:1"><label>库存</label><input type="number" id="pStock" value="0"></div>
+</div>
+<div class="form-group"><label>图片URL</label><input type="text" id="pImage" placeholder="https://..."></div>
+<div class="btn-group">
+<button type="submit" class="btn">💾 保存商品</button>
+</div>
+<div id="prodMsg" class="message"></div>
+</form>
+</div>
+
+<!-- 订单列表 -->
+<div class="form-card hidden" id="section-orders">
+<h2>📋 订单管理</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('home')" style="margin-bottom:16px">← 返回首页</button>
+<div class="search-bar">
+<select id="ordShopFilter" onchange="loadOrders()"><option value="">全部门店</option></select>
+<select id="ordStatusFilter" onchange="loadOrders()"><option value="">全部状态</option><option value="pending">待处理</option><option value="shipped">已发货</option><option value="delivered">已送达</option><option value="cancelled">已取消</option></select>
+<button class="btn btn-sm" onclick="syncOrders()">🔄 从 OZON 同步</button>
+<button class="btn btn-sm btn-secondary" onclick="showSection('order-add')">➕ 手动录入</button>
+</div>
+<div id="ordStats" class="stats-grid"></div>
+<div class="table-wrap">
+<table><thead><tr><th>订单号</th><th>店铺</th><th>客户</th><th>金额</th><th>利润</th><th>状态</th><th>时间</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7">加载中...</td></tr></tbody></table>
+</div>
+</div>
+
+<!-- 手动录入订单 -->
+<div class="form-card hidden" id="section-order-add">
+<h2>➕ 手动录入订单</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('orders')" style="margin-bottom:16px">← 返回列表</button>
+<form id="orderForm">
+<div class="form-group"><label>所属店铺</label><select id="oShopId" required></select></div>
+<div class="form-group"><label>OZON 订单号 *</label><input type="text" id="oOrderId" required></div>
+<div class="form-group"><label>客户名称</label><input type="text" id="oCustomer"></div>
+<div class="form-group"><label>收货地址</label><textarea id="oAddress"></textarea></div>
+<div class="flex" style="gap:16px">
+<div class="form-group" style="flex:1"><label>订单金额</label><input type="number" step="0.01" id="oAmount" value="0"></div>
+<div class="form-group" style="flex:1"><label>商品数量</label><input type="number" id="oItems" value="1"></div>
+</div>
+<div class="flex" style="gap:16px">
+<div class="form-group" style="flex:1"><label>预估利润</label><input type="number" step="0.01" id="oProfit" value="0"></div>
+<div class="form-group" style="flex:1"><label>利润率(%)</label><input type="number" step="0.01" id="oRate" value="0"></div>
+</div>
+<div class="form-group"><label>订单状态</label><select id="oStatus"><option value="pending">待处理</option><option value="shipped">已发货</option><option value="delivered">已送达</option><option value="cancelled">已取消</option></select></div>
+<div class="btn-group"><button type="submit" class="btn">💾 保存订单</button></div>
+<div id="ordMsg" class="message"></div>
+</form>
+</div>
+
+<!-- 利润报表 -->
+<div class="form-card hidden" id="section-profits">
+<h2>💰 利润分析</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('home')" style="margin-bottom:16px">← 返回首页</button>
+<div class="search-bar">
+<select id="profitShopFilter" onchange="loadProfits()"><option value="">全部门店</option></select>
+<input type="date" id="profitStart"><span style="padding:10px">至</span><input type="date" id="profitEnd">
+<button class="btn btn-sm" onclick="loadProfits()">🔍 搜索</button>
+<button class="btn btn-sm btn-secondary" onclick="showSection('profit-add')">➕ 录入利润</button>
+</div>
+<div id="profitSummaryStats" class="stats-grid"></div>
+<div class="table-wrap">
+<table><thead><tr><th>日期</th><th>店铺</th><th>收入</th><th>成本</th><th>平台费</th><th>物流费</th><th>利润</th><th>操作</th></tr></thead><tbody id="profitsBody"><tr><td colspan="8">加载中...</td></tr></tbody></table>
+</div>
+</div>
+
+<!-- 录入利润 -->
+<div class="form-card hidden" id="section-profit-add">
+<h2>➕ 录入利润数据</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('profits')" style="margin-bottom:16px">← 返回列表</button>
+<form id="profitForm">
+<div class="form-group"><label>所属店铺</label><select id="prShopId"><option value="">不指定</option></select></div>
+<div class="flex" style="gap:16px">
+<div class="form-group" style="flex:1"><label>订单ID（可选）</label><input type="number" id="prOrderId" placeholder="关联订单"></div>
+<div class="form-group" style="flex:1"><label>日期</label><input type="date" id="prDate"></div>
+</div>
+<div class="flex" style="gap:16px">
+<div class="form-group" style="flex:1"><label>收入 *</label><input type="number" step="0.01" id="prRevenue" required></div>
+<div class="form-group" style="flex:1"><label>成本 *</label><input type="number" step="0.01" id="prCost" required></div>
+</div>
+<div class="flex" style="gap:16px">
+<div class="form-group" style="flex:1"><label>平台费用</label><input type="number" step="0.01" id="prFee" value="0"></div>
+<div class="form-group" style="flex:1"><label>物流费用</label><input type="number" step="0.01" id="prLogistics" value="0"></div>
+</div>
+<div class="btn-group"><button type="submit" class="btn">💾 保存利润数据</button></div>
+<div id="profitMsg" class="message"></div>
+</form>
+</div>
+
+<!-- 汇总统计 -->
+<div class="form-card hidden" id="section-profit-summary">
+<h2>📊 利润汇总统计</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('profits')" style="margin-bottom:16px">← 返回报表</button>
+<div id="summaryStats" class="stats-grid"></div>
+</div>
+
+<!-- 消息列表 -->
+<div class="form-card hidden" id="section-messages">
+<h2>💬 客服消息</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('home')" style="margin-bottom:16px">← 返回首页</button>
+<div class="search-bar">
+<select id="msgShopFilter" onchange="loadMessages()"><option value="">全部门店</option></select>
+<select id="msgReadFilter" onchange="loadMessages()"><option value="">全部</option><option value="false">未读</option><option value="true">已读</option></select>
+<button class="btn btn-sm btn-secondary" onclick="showSection('message-add')">📝 发送消息</button>
+</div>
+<div class="table-wrap">
+<table><thead><tr><th>客户</th><th>店铺</th><th>消息内容</th><th>状态</th><th>时间</th><th>操作</th></tr></thead><tbody id="messagesBody"><tr><td colspan="6">加载中...</td></tr></tbody></table>
+</div>
+</div>
+
+<!-- 发送消息 -->
+<div class="form-card hidden" id="section-message-add">
+<h2>📝 发送消息</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('messages')" style="margin-bottom:16px">← 返回列表</button>
+<form id="messageForm">
+<div class="form-group"><label>所属店铺</label><select id="mShopId" required></select></div>
+<div class="form-group"><label>关联订单</label><input type="number" id="mOrderId" placeholder="可选"></div>
+<div class="form-group"><label>客户名称</label><input type="text" id="mCustomer" placeholder="客户姓名"></div>
+<div class="form-group"><label>消息内容 *</label><textarea id="mText" required placeholder="输入要发送的消息内容..."></textarea></div>
+<div class="form-group"><label><input type="checkbox" id="mNeedAnswer"> 需要客户回复</label></div>
+<div class="btn-group"><button type="submit" class="btn">📤 发送消息</button></div>
+<div id="msgFormMsg" class="message"></div>
+</form>
+</div>
+
+<!-- 物流列表 -->
+<div class="form-card hidden" id="section-shipments">
+<h2>🚚 物流管理</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('home')" style="margin-bottom:16px">← 返回首页</button>
+<div class="search-bar">
+<input type="text" id="shipSearch" placeholder="搜索运单号..." oninput="loadShipments()">
+<button class="btn btn-sm btn-secondary" onclick="showSection('shipment-add')">➕ 添加运单</button>
+</div>
+<div class="table-wrap">
+<table><thead><tr><th>ID</th><th>订单号</th><th>运单号</th><th>承运商</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="shipmentsBody"><tr><td colspan="7">加载中...</td></tr></tbody></table>
+</div>
+</div>
+
+<!-- 添加运单 -->
+<div class="form-card hidden" id="section-shipment-add">
+<h2>➕ 添加物流运单</h2>
+<button class="btn btn-secondary btn-sm" onclick="showSection('shipments')" style="margin-bottom:16px">← 返回列表</button>
+<form id="shipmentForm">
+<div class="form-group"><label>关联订单 *</label><select id="sOrderId" required></select></div>
+<div class="form-group"><label>运单号 *</label><input type="text" id="sTracking" required></div>
+<div class="form-group"><label>承运商</label><select id="sCarrier"><option value="OZON">OZON</option><option value="CDEK">CDEK</option><option value="Boxberry">Boxberry</option><option value="DPD">DPD</option><option value="其他">其他</option></select></div>
+<div class="form-group"><label>状态</label><select id="sStatus"><option value="pending">待发货</option><option value="shipped">已发货</option><option value="delivered">已送达</option></select></div>
+<div class="btn-group"><button type="submit" class="btn">💾 保存运单</button></div>
+<div id="shipMsg" class="message"></div>
+</form>
+</div>
+
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let currentSection = 'home';
+
+// ============ 初始化 ============
+async function init() {
+  checkStatus();
+  loadShopsForSelects();
+  setInterval(checkStatus, 30000);
+}
+document.addEventListener('DOMContentLoaded', init);
+
+async function checkStatus() {
+  try {
+    const r = await fetch(API + '/health');
+    if (r.ok) {
+      setDot('dotBackend', 'txtBackend', '后端服务正常');
+    } else setDot('dotBackend', 'txtBackend', '后端离线', 'error');
+  } catch { setDot('dotBackend', 'txtBackend', '后端离线', 'error'); }
+  try {
+    const r = await fetch(API + '/db/status');
+    const d = await r.json();
+    const total = Object.values(d.counts || {}).reduce((a,b)=>a+b,0);
+    setDot('dotDB', 'txtDB', `数据库正常 (${total}条数据)`);
+  } catch { setDot('dotDB', 'txtDB', '数据库离线', 'error'); }
+}
+function setDot(id, txtId, txt, cls) {
+  const dot = document.getElementById(id);
+  const txtEl = document.getElementById(txtId);
+  if (dot) { dot.className = 'status-dot' + (cls ? ' '+cls : ''); }
+  if (txtEl) txtEl.textContent = txt;
+}
+
+// ============ 导航 ============
+function showSection(name) {
+  document.querySelectorAll('[id^="section-"], #homeGrid').forEach(el => el.classList.add('hidden'));
+  const el = document.getElementById('section-' + name);
+  if (el) { el.classList.remove('hidden'); currentSection = name; }
+  else { document.getElementById('homeGrid').classList.remove('hidden'); currentSection = 'home'; }
+  if (name === 'shops') loadShops();
+  if (name === 'products') { loadProducts(); loadShopsForSelects(); }
+  if (name === 'product-add') loadShopsForSelects();
+  if (name === 'orders') { loadOrders(); loadShopsForSelects(); }
+  if (name === 'order-add') loadShopsForSelects();
+  if (name === 'profits') loadProfits();
+  if (name === 'profit-add') loadShopsForSelects();
+  if (name === 'profit-summary') loadProfitSummary();
+  if (name === 'messages') { loadMessages(); loadShopsForSelects(); }
+  if (name === 'message-add') loadShopsForSelects();
+  if (name === 'shipments') loadShipments();
+  if (name === 'shipment-add') loadOrdersForSelects();
+}
+
+// ============ 通用 ============
+async function api(method, path, body) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  return r.json().catch(()=>({error: '响应解析失败'}));
+}
+function showMsg(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'message ' + type;
+  el.textContent = msg;
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+function badge(s) {
+  const m = {'active':'badge-active','pending':'badge-pending','shipped':'badge-sold','delivered':'badge-active','cancelled':'badge-cancelled','inactive':'badge-cancelled'};
+  return `<span class="badge ${m[s]||'badge-pending'}">${s||'pending'}</span>`;
+}
+
+// ============ 店铺 ============
+async function loadShops() {
+  const d = await api('GET', '/shops');
+  const b = document.getElementById('shopsBody');
+  if (!b) return;
+  if (!d.shops || d.shops.length === 0) { b.innerHTML = '<tr><td colspan="6" style="color:#718096">暂无店铺，请添加</td></tr>'; return; }
+  b.innerHTML = d.shops.map(s => `<tr>
+    <td>${s.id}</td><td>${s.name}</td><td>${s.ozon_client_id}</td>
+    <td>${badge(s.status)}</td><td>${s.created_at ? s.created_at.slice(0,10) : '-'}</td>
+    <td><button class="btn btn-sm btn-danger" onclick="delShop(${s.id})">删除</button></td>
+  </tr>`).join('');
+}
+async function loadShopsForSelects() {
+  const d = await api('GET', '/shops');
+  const shops = d.shops || [];
+  ['prodShopFilter','pShopId','ordShopFilter','oShopId','profitShopFilter','prShopId','msgShopFilter','mShopId'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isSelect = el.tagName === 'SELECT';
+    if (isSelect && id !== 'prodShopFilter' && id !== 'ordShopFilter' && id !== 'profitShopFilter' && id !== 'msgShopFilter') {
+      el.innerHTML = '<option value="">不指定</option>' + shops.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+    } else if (isSelect) {
+      el.innerHTML = '<option value="">全部门店</option>' + shops.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+    }
+  });
+}
+document.getElementById('shopForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = { name: $('shopName').value, ozon_client_id: $('shopClientId').value, ozon_api_key: $('shopApiKey').value };
+  const r = await api('POST', '/shops', d);
+  if (r.status === 'created') {
+    showMsg('shopMsg', '✅ 店铺保存成功！', 'success');
+    $('shopForm').reset();
+    loadShopsForSelects();
+  } else showMsg('shopMsg', '❌ 保存失败: ' + JSON.stringify(r), 'error');
+});
+async function testShopConnection() {
+  const cid = $('shopClientId').value, key = $('shopApiKey').value;
+  if (!cid || !key) { showMsg('shopMsg','请先填写 Client ID 和 API Key','error'); return; }
+  const r = await api('POST', '/ozon/test-auth', {client_id: cid, api_key: key});
+  if (r.success) showMsg('shopMsg', `✅ 连接成功！发现 ${r.count} 个仓库: ${r.warehouses?.map(w=>w.name).join(', ')}`, 'success');
+  else showMsg('shopMsg', '❌ 连接失败: ' + (r.error || JSON.stringify(r)), 'error');
+}
+async function delShop(id) {
+  if (!confirm('确定删除?')) return;
+  await api('DELETE', `/shops/${id}`);
+  loadShops();
+  loadShopsForSelects();
+}
+
+// ============ 商品 ============
+async function loadProducts() {
+  const shopId = $('prodShopFilter')?.value;
+  const status = $('prodStatusFilter')?.value;
+  const search = $('prodSearch')?.value?.toLowerCase();
+  const d = await api('GET', '/products/' + buildQuery({shop_id: shopId, status}));
+  const prods = (d.products || []).filter(p => !search || p.name?.toLowerCase().includes(search) || p.sku?.toLowerCase().includes(search));
+  const b = document.getElementById('productsBody');
+  const stats = document.getElementById('prodStats');
+  if (!b) return;
+  if (stats) {
+    const total = prods.length, active = prods.filter(p=>p.status==='active').length, stock0 = prods.filter(p=>p.stock===0).length;
+    stats.innerHTML = `<div class="stat-card"><div class="num">${total}</div><div class="label">商品总数</div></div>
+      <div class="stat-card"><div class="num green">${active}</div><div class="label">上架中</div></div>
+      <div class="stat-card"><div class="num red">${stock0}</div><div class="label">缺货</div></div>`;
+  }
+  if (prods.length === 0) { b.innerHTML = '<tr><td colspan="9" style="color:#718096">暂无商品</td></tr>'; return; }
+  b.innerHTML = prods.map(p => `<tr>
+    <td>${p.id}</td><td>${p.name}</td><td>${p.sku||'-'}</td><td>${p.category||'-'}</td>
+    <td>¥${p.price||0}</td><td>¥${p.cost||0}</td><td>${p.stock||0}</td>
+    <td>${badge(p.status)}</td>
+    <td><button class="btn btn-sm btn-secondary" onclick="editProduct(${p.id})">编辑</button>
+    <button class="btn btn-sm btn-danger" onclick="delProduct(${p.id})">删除</button></td>
+  </tr>`).join('');
+}
+async function syncProducts() {
+  const shopId = $('prodShopFilter')?.value;
+  if (!shopId) { alert('请先选择店铺'); return; }
+  const r = await api('POST', `/ozon/sync/products?shop_id=${shopId}`);
+  if (r.success) { alert(`同步成功！新增 ${r.synced} 个商品`); loadProducts(); }
+  else alert('同步失败: ' + r.error);
+}
+document.getElementById('productForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = {
+    shop_id: +$('pShopId').value, ozon_product_id: $('pOzonId').value, name: $('pName').value,
+    sku: $('pSku').value, category: $('pCategory').value, price: +$('pPrice').value,
+    cost: +$('pCost').value, stock: +$('pStock').value, image_url: $('pImage').value
+  };
+  const r = await api('POST', '/products/', d);
+  if (r.status === 'created') { showMsg('prodMsg','✅ 商品保存成功！','success'); $('productForm').reset(); loadProducts(); }
+  else showMsg('prodMsg','❌ 保存失败','error');
+});
+async function delProduct(id) {
+  if (!confirm('确定删除?')) return;
+  await api('DELETE', `/products/${id}`);
+  loadProducts();
+}
+
+// ============ 订单 ============
+async function loadOrders() {
+  const shopId = $('ordShopFilter')?.value;
+  const status = $('ordStatusFilter')?.value;
+  const d = await api('GET', '/orders/' + buildQuery({shop_id: shopId, status}));
+  const ords = d.orders || [];
+  const b = document.getElementById('ordersBody');
+  const stats = document.getElementById('ordStats');
+  if (!b) return;
+  if (stats) {
+    const total = ords.length, pending = ords.filter(o=>o.status==='pending').length;
+    const shipped = ords.filter(o=>o.status==='shipped').length;
+    const totalAmt = ords.reduce((a,o)=>a+(o.total_amount||0),0);
+    const totalProfit = ords.reduce((a,o)=>a+(o.profit||0),0);
+    stats.innerHTML = `<div class="stat-card"><div class="num">${total}</div><div class="label">订单总数</div></div>
+      <div class="stat-card"><div class="num">${pending}</div><div class="label">待处理</div></div>
+      <div class="stat-card"><div class="num green">${shipped}</div><div class="label">已发货</div></div>
+      <div class="stat-card"><div class="num green">¥${totalProfit.toFixed(2)}</div><div class="label">总利润</div></div>`;
+  }
+  if (ords.length === 0) { b.innerHTML = '<tr><td colspan="7" style="color:#718096">暂无订单</td></tr>'; return; }
+  b.innerHTML = ords.map(o => `<tr>
+    <td>${o.ozon_order_id}</td><td>${o.shop_name||'-'}</td><td>${o.customer_name||'-'}</td>
+    <td>¥${o.total_amount||0}</td><td class="${(o.profit||0)>=0?'green':'red'}" style="color:${(o.profit||0)>=0?'#48bb78':'#f56565'}">¥${o.profit||0}</td>
+    <td>${badge(o.status)}</td><td>${o.created_at ? o.created_at.slice(0,10) : '-'}</td>
+  </tr>`).join('');
+}
+async function loadOrdersForSelects() {
+  const d = await api('GET', '/orders/');
+  const ords = d.orders || [];
+  const el = document.getElementById('sOrderId');
+  if (el) el.innerHTML = '<option value="">选择订单</option>' + ords.map(o=>`<option value="${o.id}">${o.ozon_order_id} - ${o.customer_name||'客户'}</option>`).join('');
+}
+async function syncOrders() {
+  const shopId = $('ordShopFilter')?.value;
+  if (!shopId) { alert('请先选择店铺'); return; }
+  const r = await api('POST', `/ozon/sync/orders?shop_id=${shopId}`);
+  if (r.success) { alert(`同步成功！新增 ${r.synced} 个订单`); loadOrders(); }
+  else alert('同步失败: ' + r.error);
+}
+document.getElementById('orderForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = {
+    shop_id: +$('oShopId').value, ozon_order_id: $('oOrderId').value,
+    customer_name: $('oCustomer').value, address: $('oAddress').value,
+    total_amount: +$('oAmount').value, items_count: +$('oItems').value,
+    profit: +$('oProfit').value, profit_rate: +$('oRate').value, status: $('oStatus').value
+  };
+  const r = await api('POST', '/orders/', d);
+  if (r.status === 'created') { showMsg('ordMsg','✅ 订单保存成功！','success'); $('orderForm').reset(); loadOrders(); }
+  else showMsg('ordMsg','❌ 保存失败','error');
+});
+
+// ============ 利润 ============
+async function loadProfits() {
+  const shopId = $('profitShopFilter')?.value;
+  const start = $('profitStart')?.value;
+  const end = $('profitEnd')?.value;
+  const d = await api('GET', '/profits/' + buildQuery({shop_id: shopId, start_date: start, end_date: end}));
+  const profs = d.profits || [];
+  const b = document.getElementById('profitsBody');
+  const stats = document.getElementById('profitSummaryStats');
+  if (!b) return;
+  const totalProfit = profs.reduce((a,p)=>a+(p.profit||0),0);
+  const totalRevenue = profs.reduce((a,p)=>a+(p.revenue||0),0);
+  if (stats) {
+    stats.innerHTML = `<div class="stat-card"><div class="num green">¥${totalRevenue.toFixed(2)}</div><div class="label">总收入</div></div>
+      <div class="stat-card"><div class="num red">¥${profs.reduce((a,p)=>a+(p.cost||0),0).toFixed(2)}</div><div class="label">总成本</div></div>
+      <div class="stat-card"><div class="num green">¥${totalProfit.toFixed(2)}</div><div class="label">总利润</div></div>
+      <div class="stat-card"><div class="num">${profs.length}</div><div class="label">记录数</div></div>`;
+  }
+  if (profs.length === 0) { b.innerHTML = '<tr><td colspan="8" style="color:#718096">暂无利润数据</td></tr>'; return; }
+  b.innerHTML = profs.map(p => `<tr>
+    <td>${p.profit_date||'-'}</td><td>${p.shop_id||'-'}</td>
+    <td>¥${p.revenue||0}</td><td>¥${p.cost||0}</td>
+    <td>¥${p.platform_fee||0}</td><td>¥${p.logistics_cost||0}</td>
+    <td class="green" style="color:#48bb78;font-weight:600">¥${p.profit||0}</td>
+    <td><button class="btn btn-sm btn-danger" onclick="delProfit(${p.id})">删除</button></td>
+  </tr>`).join('');
+}
+async function loadProfitSummary() {
+  const shopId = $('profitShopFilter')?.value;
+  const d = await api('GET', '/profits/summary' + buildQuery({shop_id: shopId}));
+  const stats = document.getElementById('summaryStats');
+  if (!stats) return;
+  const rate = d.total_revenue > 0 ? ((d.total_profit/d.total_revenue)*100).toFixed(1) : 0;
+  stats.innerHTML = `<div class="stat-card"><div class="num">${d.order_count||0}</div><div class="label">订单数</div></div>
+    <div class="stat-card"><div class="num">¥${(d.total_revenue||0).toFixed(2)}</div><div class="label">总收入</div></div>
+    <div class="stat-card"><div class="num red">¥${(d.total_cost||0).toFixed(2)}</div><div class="label">总成本</div></div>
+    <div class="stat-card"><div class="num red">¥${(d.total_fee||0).toFixed(2)}</div><div class="label">平台费用</div></div>
+    <div class="stat-card"><div class="num red">¥${(d.total_logistics||0).toFixed(2)}</div><div class="label">物流费用</div></div>
+    <div class="stat-card"><div class="num green">¥${(d.total_profit||0).toFixed(2)}</div><div class="label">净利润</div></div>
+    <div class="stat-card"><div class="num green">${rate}%</div><div class="label">利润率</div></div>`;
+}
+document.getElementById('profitForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = {
+    shop_id: $('prShopId').value ? +$('prShopId').value : null,
+    order_id: $('prOrderId').value ? +$('prOrderId').value : null,
+    revenue: +$('prRevenue').value, cost: +$('prCost').value,
+    platform_fee: +$('prFee').value, logistics_cost: +$('prLogistics').value,
+    profit_date: $('prDate').value || null
+  };
+  const r = await api('POST', '/profits/', d);
+  if (r.status === 'created') { showMsg('profitMsg',`✅ 保存成功！计算利润: ¥${r.profit.toFixed(2)}`,'success'); $('profitForm').reset(); loadProfits(); }
+  else showMsg('profitMsg','❌ 保存失败','error');
+});
+
+// ============ 消息 ============
+async function loadMessages() {
+  const shopId = $('msgShopFilter')?.value;
+  const isRead = $('msgReadFilter')?.value;
+  const d = await api('GET', '/messages/' + buildQuery({shop_id: shopId, is_read: isRead}));
+  const msgs = d.messages || [];
+  const b = document.getElementById('messagesBody');
+  if (!b) return;
+  if (msgs.length === 0) { b.innerHTML = '<tr><td colspan="6" style="color:#718096">暂无消息</td></tr>'; return; }
+  b.innerHTML = msgs.map(m => `<tr>
+    <td>${m.customer_name||'-'}</td><td>${m.shop_id||'-'}</td>
+    <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.message||''}</td>
+    <td>${m.is_read?'✅ 已读':'❌ 未读'}</td><td>${m.created_at ? m.created_at.slice(0,10) : '-'}</td>
+    <td>${m.is_read?'':`<button class="btn btn-sm btn-success" onclick="markRead(${m.id})">标为已读</button>`}</td>
+  </tr>`).join('');
+}
+document.getElementById('messageForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = {
+    shop_id: +$('mShopId').value, order_id: $('mOrderId').value ? +$('mOrderId').value : null,
+    customer_name: $('mCustomer').value, message: $('mText').value,
+    is_answer_required: $('mNeedAnswer').checked ? 1 : 0
+  };
+  const r = await api('POST', '/messages/', d);
+  if (r.status === 'created') { showMsg('msgFormMsg','✅ 消息发送成功！','success'); $('messageForm').reset(); loadMessages(); }
+  else showMsg('msgFormMsg','❌ 发送失败','error');
+});
+async function markRead(id) {
+  await api('PUT', `/messages/${id}/read`);
+  loadMessages();
+}
+
+// ============ 物流 ============
+async function loadShipments() {
+  const search = $('shipSearch')?.value?.toLowerCase();
+  const d = await api('GET', '/shipments/');
+  const ships = (d.shipments || []).filter(s => !search || s.tracking_number?.toLowerCase().includes(search));
+  const b = document.getElementById('shipmentsBody');
+  if (!b) return;
+  if (ships.length === 0) { b.innerHTML = '<tr><td colspan="7" style="color:#718096">暂无物流数据</td></tr>'; return; }
+  b.innerHTML = ships.map(s => `<tr>
+    <td>${s.id}</td><td>${s.ozon_order_id||'-'}</td><td>${s.tracking_number||'-'}</td>
+    <td>${s.carrier||'OZON'}</td><td>${badge(s.status)}</td>
+    <td>${s.created_at ? s.created_at.slice(0,10) : '-'}</td>
+    <td><button class="btn btn-sm btn-danger" onclick="delShipment(${s.id})">删除</button></td>
+  </tr>`).join('');
+}
+document.getElementById('shipmentForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = {
+    order_id: +$('sOrderId').value, tracking_number: $('sTracking').value,
+    carrier: $('sCarrier').value, status: $('sStatus').value
+  };
+  const r = await api('POST', '/shipments/', d);
+  if (r.status === 'created') { showMsg('shipMsg','✅ 运单保存成功！','success'); $('shipmentForm').reset(); loadShipments(); }
+  else showMsg('shipMsg','❌ 保存失败','error');
+});
+async function delShipment(id) {
+  if (!confirm('确定删除?')) return;
+  await api('DELETE', `/shipments/${id}`);
+  loadShipments();
+}
+
+// ============ 工具 ============
+function $(id) { return document.getElementById(id); }
+function buildQuery(params) {
+  const q = Object.entries(params).filter(([,v]) => v !== '' && v != null).map(([k,v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+  return q.length ? '?' + q.join('&') : '';
+}
+</script>
+</body>
+</html>
